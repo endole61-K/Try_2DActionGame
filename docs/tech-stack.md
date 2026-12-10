@@ -68,6 +68,16 @@
 - 1タスク完了ごとにコミットする運用にする
 - GitHub へのプッシュは任意（公開・バックアップしたくなったら）
 
+### localStorage の扱い（自己ベスト保存。2026-12-10 追記）
+
+- 自己ベスト（最高スコア1件）の保存にはブラウザ標準の `localStorage` を使う。追加のライブラリやサーバーは不要
+- 保存キーは1つに固定する: `blinkArena.bestScore`。値はスコアの整数を文字列で保存する
+- 読み書きは1つのファイル（例: `src/storage.ts`）に `loadBestScore(): number` と `saveBestScore(score: number): void` のような関数としてまとめ、他の場所から直接 `localStorage` を触らない
+- 読み込みは「値がない」「数値でない」「負の数」の場合は 0 として扱う（`Number()` の結果を `Number.isFinite` などで確認する）。`localStorage.getItem` は `string | null` を返すので、strict では `null` の扱いが必要
+- `localStorage` はブラウザの設定（プライベートモードなど）によって例外を投げることがあるため、読み書きを `try / catch` で囲み、失敗してもゲームは止めない（その場合は保存されないだけでよい）
+- 保存のタイミングは結果画面に入ったときに1回だけ（毎フレーム書き込まない）
+- 注意: localStorage は「ブラウザごと・URL（オリジン）ごと」に別々に保存される。開発サーバー（localhost:5173）と公開先（GitHub Pages など）では自己ベストが共有されない。これは仕様として受け入れる
+
 ## Windows 環境に関する注意
 
 - プロジェクトの場所は `E:\AIDD\Try_2DAction`（英数字のみのパス）で確定
@@ -90,6 +100,10 @@ Try_2DAction/
     player.ts      自機
     enemy.ts       敵
     bullet.ts      弾
+    config.ts      調整用の数値（時間・速度・得点・倍率・出現の段階・ランク基準など）
+    spawner.ts     敵の出現とエスカレート
+    effects.ts     爆発・画面の揺れ・点数ポップアップ
+    storage.ts     自己ベストの保存・読み込み（localStorage）
     scenes.ts      タイトル / プレイ / 結果の切り替え
   .gitignore       node_modules/, dist/ を除外
   .gitattributes
@@ -99,6 +113,7 @@ Try_2DAction/
 
 - プロジェクトの場所: `E:\AIDD\Try_2DAction`（英数字のみのパス）
 - 開発言語: **TypeScript**（ライブラリなし。TypeScript + Canvas 2D + Vite）。Vite テンプレートは `vanilla-ts`、tsconfig は `strict: true`、ソースの拡張子は `.ts`
+- 自己ベストの保存: ブラウザ標準の localStorage（1件のみ。2026-12-10 のコンセプト変更に伴い追加）
 - 言語以外（描画: Canvas 2D 直書き / ビルドツール: Vite / 実行環境: Node.js LTS / バージョン管理: Git for Windows）は上記の推奨構成で進める（異論があればプランナーに戻す）
 
 ## 未決事項（ユーザー確認待ち）

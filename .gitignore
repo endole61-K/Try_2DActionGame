@@ -1,0 +1,24 @@
+# 依存パッケージ（npm install で復元できるのでコミットしない）
+node_modules/
+# ビルド成果物（npm run build で作り直せる）
+dist/
+dist-ssr/
+*.local
+
+# ログ
+*.log
+npm-debug.log*
+
+# エディタ・OS の個人ファイル
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code の個人設定（共有しない）
+.claude/settings.local.json
+
+# 秘密情報
+.env
+.env.*
